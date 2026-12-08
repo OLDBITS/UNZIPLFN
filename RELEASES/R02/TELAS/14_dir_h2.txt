@@ -1,0 +1,26 @@
+A:\SDCC\UNZIPLFN>dir h:\pixelrac.001                                            
+ Volume in drive H: has no name                                                 
+ Directory of H:\PIXELRAC.001                                                   
+                                                                                
+.               <dir>  29-11-26 13:21                                           
+..              <dir>  29-11-26 13:21                                           
+DEMO     COM      4000 29-11-26 13:25                                           
+DEMONO~1 TXT       900 29-11-26 13:25                                           
+ 4K in 4 files  166K free                                                       
+A:\SDCC\UNZIPLFN>                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+emulated seconds: 0

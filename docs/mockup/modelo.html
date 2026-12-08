@@ -1,0 +1,127 @@
+<title>Saída do UNZIPLFN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: uma tela de MSX em destaque, abas com o comando em cima, nota curta embaixo. */
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --fg: #1b1e2b; --muted: #5a6077; --line: #d4d8e6;
+  --accent: #2424c8; --tab-on: #2424c8; --tab-on-fg: #ffffff;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12131c; --panel: #1b1d2a; --fg: #e6e8f2; --muted: #9ba1ba; --line: #2e3145;
+  --accent: #8f8fff; --tab-on: #4b4bf0; --tab-on-fg: #ffffff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12131c; --panel: #1b1d2a; --fg: #e6e8f2; --muted: #9ba1ba; --line: #2e3145;
+  --accent: #8f8fff; --tab-on: #4b4bf0; --tab-on-fg: #ffffff; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+h1 { font-size: 1.5rem; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; line-height: 1.5; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { font: 600 0.85rem var(--mono); padding: 6px 10px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--fg); border-radius: 4px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--tab-on); color: var(--tab-on-fg); border-color: var(--tab-on); }
+.tabs button:focus-visible, .opts input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.monitor { background: #0b0b10; padding: clamp(8px, 2vw, 20px); border-radius: 10px; }
+canvas { display: block; width: 100%; max-width: 960px; aspect-ratio: 960 / 695; margin: 0 auto;
+  image-rendering: pixelated; image-rendering: crisp-edges; }
+.info { display: grid; gap: 6px; }
+.info h2 { font-size: 1.05rem; margin: 0; }
+.info p { margin: 0; color: var(--muted); line-height: 1.5; max-width: 75ch; }
+.opts { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 0.9rem; color: var(--muted); }
+.opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.facts { font-size: 0.85rem; color: var(--muted); line-height: 1.5; border-top: 1px solid var(--line); padding-top: 12px; }
+.facts code { font-family: var(--mono); color: var(--fg); }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:6px">
+    <h1>Saída do UNZIPLFN, opção por opção</h1>
+    <p class="sub">Mockup das telas propostas no ajuste 10, em 80×24 colunas (TEXT2 do MSX2), com a fonte do C-BIOS e os caracteres de caixa do MSX. Os arquivos e números são exemplos.</p>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <div class="monitor"><canvas id="scr" width="480" height="192" aria-label="Tela do MSX"></canvas></div>
+
+  <div class="info">
+    <h2 id="t"></h2>
+    <p id="n"></p>
+  </div>
+
+  <div class="opts">
+    <label><input type="checkbox" id="pair2" checked> Segundo par de cores (verde)</label>
+  </div>
+
+  <div class="facts">
+    O TEXT2 do MSX2 só tem <b>dois pares de cores</b>: o normal e o do atributo de piscar (R#12/R#13, usado aqui sem piscar). Não dá para ter as várias cores do HotDIR do PC.
+    O segundo par exige gravar na VRAM e nos registros do VDP e restaurar na saída; com a saída redirecionada (<code>&gt; LISTA.TXT</code>) ele não aparece. Desmarque a opção acima para ver a tela com uma cor só.
+    Caixas: códigos <code>11h–1Bh</code> da fonte do MSX, impressos pelo DOS com o prefixo <code>01h</code>.
+  </div>
+</div>
+
+<script>
+const FONT = atob(/*FONT*/);
+const SCREENS = /*SCREENS*/;
+const BOX = {"─":0x17,"│":0x16,"┌":0x18,"┐":0x19,"└":0x1A,"┘":0x1B,"┬":0x12,"┴":0x11,"├":0x14,"┤":0x13,"┼":0x15};
+const PAL = { bg:[36,36,255], fg:[255,255,255], bg2:[36,36,255], fg2:[62,184,73] }; // MSX2: 4 e 15; 3 (verde claro, ajuste 15)
+const cv = document.getElementById("scr"), ctx = cv.getContext("2d");
+const img = ctx.createImageData(480, 192);
+let current = 0;
+
+function draw(i) {
+  const s = SCREENS[i], two = document.getElementById("pair2").checked;
+  const cells = [];
+  for (let r = 0; r < 24; r++) {
+    const row = []; let hi = false;
+    const line = s.lines[r] || "";
+    for (const ch of line) {
+      if (ch === "«") { hi = true; continue; }
+      if (ch === "»") { hi = false; continue; }
+      row.push({ c: BOX[ch] ?? ch.charCodeAt(0), hi });
+    }
+    while (row.length < 80) row.push({ c: 32, hi: false });
+    cells.push(row);
+  }
+  // cursor depois do ultimo prompt
+  const last = s.lines.length - 1, plen = [...s.lines[last].replace(/[«»]/g, "")].length;
+  if (plen < 80) cells[last][plen] = { c: -1, hi: false };
+  const d = img.data;
+  for (let r = 0; r < 24; r++) for (let c = 0; c < 80; c++) {
+    const { c: code, hi } = cells[r][c];
+    const fg = hi && two ? PAL.fg2 : PAL.fg, bg = hi && two ? PAL.bg2 : PAL.bg;
+    for (let y = 0; y < 8; y++) {
+      const bits = code < 0 ? 0xFC : FONT.charCodeAt((code & 255) * 8 + y);
+      for (let x = 0; x < 6; x++) {
+        const on = (bits >> (7 - x)) & 1, p = ((r * 8 + y) * 480 + c * 6 + x) * 4;
+        const col = on ? fg : bg;
+        d[p] = col[0]; d[p + 1] = col[1]; d[p + 2] = col[2]; d[p + 3] = 255;
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  document.getElementById("t").textContent = s.title;
+  document.getElementById("n").textContent = s.note;
+  document.querySelectorAll("#tabs button").forEach((b, k) => b.setAttribute("aria-selected", k === i));
+}
+
+const tabs = document.getElementById("tabs");
+SCREENS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.role = "tab"; b.id = "tab-" + s.id; b.textContent = s.tab;
+  b.addEventListener("click", () => { current = i; draw(i); try { history.replaceState(null, "", "#" + s.id); } catch (e) {} });
+  tabs.appendChild(b);
+});
+document.getElementById("pair2").addEventListener("change", () => draw(current));
+const fromHash = SCREENS.findIndex(s => "#" + s.id === location.hash);
+current = fromHash >= 0 ? fromHash : 0;
+draw(current);
+window.addEventListener("hashchange", () => {
+  const k = SCREENS.findIndex(s => "#" + s.id === location.hash);
+  if (k >= 0) { current = k; draw(k); }
+});
+</script>

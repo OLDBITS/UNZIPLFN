@@ -1,0 +1,26 @@
+A:\SDCC\UNZIPLFN>dir h:\ /w                                                     
+ Volume in drive H: has no name                                                 
+ Directory of H:\                                                               
+                                                                                
+pixelrac        pixelrac.001                                                    
+ 0 bytes in 2 files     166K free                                               
+A:\SDCC\UNZIPLFN>                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+emulated seconds: 0

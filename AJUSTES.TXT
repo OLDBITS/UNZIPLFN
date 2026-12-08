@@ -1,0 +1,27 @@
+AJUSTES - UNZIPLFN          versao curta desde 2026-12-04
+Historico completo: AJUSTES_ARQUIVO.TXT -> so consultar (buscar por numero), nao ler inteiro.
+Regra: nada executa sem 'processar'. Novos itens entram NO FIM deste arquivo.
+
+--- CABECALHO ORIGINAL ---
+UNZIPLFN - AJUSTES
+==================
+Executar somente apos "processar".
+
+Diagnostico de 2026-11-28 (compilacao de teste fora do projeto; nada rodado no openMSX)
+
+--- ULTIMOS 12 REGISTROS (texto original) ---
+   original), ESC/CTRL+STOP com cluster pequeno, aborto com temporarios vivos.
+
+Ajuste 14b - conferencia FAT (2026-12-04, imagem de teste teste\mkimg512.py)
+   FAT1 == FAT2: sim. Clusters usados: 303; perdidos: 0; cruzados: 0
+   (teste\confere_fat.py). NAO testado: aborto com temporario vivo (a janela
+   entre o temporario e o dos_create e curta; o caminho de limpeza esta no codigo).
+
+Release (2026-12-04): RELEASES\R04\UNZIPLFN.COM, 51026 bytes = PROXIMA release.
+   Contem os ajustes 14b, 15, 16 e 17 (ver RELEASES\R04\LEIAME.TXT).
+   R03 (50908 bytes) foi usada no Expert 3 e gerou o defeito do ajuste 14;
+   nao ha aprovacao formal registrada. Nao criar R05 antes de avaliar a R04.
+   Pendente no Expert 3 real: cor verde, 14b (pasta cheia), aborto com temporario.
+
+--- novos itens abaixo ---
+

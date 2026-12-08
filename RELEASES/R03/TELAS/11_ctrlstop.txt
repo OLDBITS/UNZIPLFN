@@ -1,0 +1,25 @@
+A:\SDCC\UNZIPLFN>unziplfn test2.zip /d:r3z6 *title*                             
+┌─────────────────────────────────────────────────────────────────────────────┐ 
+│UNZIPLFN 0.2                                      Nextor FAT16: long names on│ 
+│Archive: test2.zip                                                           │ 
+│Target : A:\SDCC\UNZIPLFN\r3z6                                               │ 
+│2 items, 2 files, 0 folders, 63.460 bytes, 24 not selected                   │ 
+│Free   : 3.733.258.240 bytes on A:   enough                                  │ 
+└─────────────────────────────────────────────────────────────────────────────┘ 
+ Pixel Racer Deluxe/Title Screen Picture.sc8                    61.960   (STOP) 
+┌─────────────────────────────────────────────────────────────────────────────┐ 
+│Stopped by user. The unfinished file was removed.                            │ 
+│Done: 0 files, 0 folders, 0 bytes before the stop.                           │ 
+│Free: 3.733.192.704 bytes on A:                                              │ 
+└─────────────────────────────────────────────────────────────────────────────┘ 
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+

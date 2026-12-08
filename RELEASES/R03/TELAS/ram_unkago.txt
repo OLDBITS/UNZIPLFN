@@ -1,0 +1,26 @@
+Extracting Pixel Racer Deluxe\Car Sprites Green.spr as PIXELR~1\CARSPR~3.SPR OK 
+Extracting Pixel Racer Deluxe\High Scores.dat as PIXELR~1\HIGHSC~1.DAT OK       
+Extracting Pixel Racer Deluxe\Soundtrack\01 Title Theme.mwm as PIXELR~1\SOUNDT~1
+\01TITL~1.MWM OK                                                                
+Extracting Pixel Racer Deluxe\Soundtrack\02 Race Day.mwm as PIXELR~1\SOUNDT~1\02
+RACE~1.MWM OK                                                                   
+Extracting Pixel Racer Deluxe\Soundtrack\03 Night Circuit.mwm as PIXELR~1\SOUNDT
+~1\03NIGH~1.MWM OK                                                              
+Extracting Pixel Racer Deluxe\Soundtrack\04 Pit Stop.mwm as PIXELR~1\SOUNDT~1\04
+PITS~1.MWM OK                                                                   
+Extracting Pixel Racer Deluxe\Soundtrack\05 Final Lap.mwm as PIXELR~1\SOUNDT~1\0
+5FINA~1.MWM OK                                                                  
+Extracting Pixel Racer Deluxe\Soundtrack\06 Victory.mwm as PIXELR~1\SOUNDT~1\06V
+ICT~1.MWM OK                                                                    
+Extracting Pixel Racer Deluxe\Soundtrack\Broken Sample.mwk as PIXELR~1\SOUNDT~1\
+BROKEN~1.MWK CRC error                                                          
+Extracting Pixel Racer Deluxe\Manual\Controls and Keys.txt as PIXELR~1\MANUAL\CO
+NTRO~1.TXT OK                                                                   
+Extracting Pixel Racer Deluxe\Manual\Track Editor Guide.txt as PIXELR~1\MANUAL\T
+RACKE~1.TXT OK                                                                  
+Extracting Pixel Racer Demo\DEMO.COM as PIXELR~2\DEMO.COM OK                    
+Extracting Pixel Racer Demo\Demo Notes.txt as PIXELR~2\DEMONO~1.TXT OK          
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+
+TEMPO_EMULADO 87.90153580971884

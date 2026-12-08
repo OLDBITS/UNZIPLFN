@@ -1,0 +1,25 @@
+A:\SDCC\UNZIPLFN>unziplfn test2.zip /d:r3z                                      
+┌─────────────────────────────────────────────────────────────────────────────┐ 
+│UNZIPLFN 0.2                                      Nextor FAT16: long names on│ 
+│Archive: test2.zip                                                           │ 
+│Target : A:\SDCC\UNZIPLFN\r3z                                                │ 
+│26 items, 22 files, 4 folders, 132.740 bytes                                 │ 
+│Free   : 3.738.042.368 bytes on A:   enough                                  │ 
+└─────────────────────────────────────────────────────────────────────────────┘ 
+ Pixel Racer Deluxe/                                             <Dir>     (OK) 
+ Pixel Racer Deluxe/Soundtrack/                                  <Dir>     (OK) 
+ Pixel Racer Deluxe/Manual/                                      <Dir>     (OK) 
+ Pixel Racer Demo/                                               <Dir>     (OK) 
+ Pixel Racer Deluxe/Read Me First.txt                            4.210     (OK) 
+ Pixel Racer Deluxe/PRACER.COM                                   6.000     (OK) 
+ Pixel Racer Deluxe/Title Screen Picture.sc8                    61.960       0% 
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+

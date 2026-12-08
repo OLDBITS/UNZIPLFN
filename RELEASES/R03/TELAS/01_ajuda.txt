@@ -1,0 +1,26 @@
+A:\SDCC\UNZIPLFN>unziplfn /?                                                    
+UNZIPLFN 0.2 - ZIP extractor that keeps long file names on Nextor FAT16         
+                                                                                
+Usage: UNZIPLFN [switches] archive [members...]                                 
+                                                                                
+  /D:path  extract into path, made if missing:                                  
+            B:   B:\TEST   \TEMP   TEMP\FILES                                   
+  /L       list the archive, extract nothing                                    
+  /T       test: check every CRC, write nothing                                 
+  /O       overwrite files that already exist                                   
+  /V       verbose: size, method and 8.3 name of each item                      
+  /Q       quiet: errors only                                                   
+  /?       this text                                                            
+                                                                                
+Members may use * and ? and match the long names. Naming a directory            
+extracts everything under it. ESC or CTRL+STOP stops cleanly.                   
+                                                                                
+Long names are written on Nextor FAT16 drives; other drives get 8.3 names.      
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+emulated seconds: 2

@@ -1,0 +1,26 @@
+│ Title Screen Picture.sc8             │   61.960│   20.950│Deflate│29-11-26│   
+│ Track Data Level 1.dat               │    3.001│    3.001│Store  │29-11-26│   
+│ Track Data Level 2.dat               │    3.002│    3.002│Store  │29-11-26│   
+│ Track Data Level 3.dat               │    3.003│    3.003│Store  │29-11-26│   
+│ Track Data Level 4.dat               │    3.004│    3.004│Store  │29-11-26│   
+│ Car Sprites Red.spr                  │    2.048│    2.053│Deflate│29-11-26│   
+│ Car Sprites Blue.spr                 │    2.048│    2.053│Deflate│29-11-26│   
+│ Car Sprites Green.spr                │    2.048│    2.053│Deflate│29-11-26│   
+│ High Scores.dat                      │      500│       17│Deflate│29-11-26│   
+│  01 Title Theme.mwm                  │    1.500│      605│Deflate│29-11-26│   
+│  02 Race Day.mwm                     │    2.500│      617│Deflate│29-11-26│   
+│  03 Night Circuit.mwm                │    3.500│      624│Deflate│29-11-26│   
+│  04 Pit Stop.mwm                     │    4.500│      635│Deflate│29-11-26│   
+│  05 Final Lap.mwm                    │    5.500│      641│Deflate│29-11-26│   
+│  06 Victory.mwm                      │    6.500│      651│Deflate│29-11-26│   
+│  Broken Sample.mwk                   │    3.000│       98│Deflate│29-11-26│   
+│  Controls and Keys.txt               │    3.104│       98│Deflate│29-11-26│   
+│  Track Editor Guide.txt              │    6.912│      116│Deflate│29-11-26│   
+│ DEMO.COM                             │    4.000│    4.005│Deflate│29-11-26│   
+│ Demo Notes.txt                       │      900│       79│Deflate│29-11-26│   
+└──────────────────────────────────────┴─────────┴─────────┴───────┴────────┘   
+22 files, 4 folders   132.740 bytes   packed 53.416 (40%)                       
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+
+emulated seconds: 9

@@ -1,0 +1,68 @@
+UNZIPLFN R01 - 2026-11-28
+=========================
+Descompactador ZIP para MSX-DOS 2 / Nextor que grava os nomes longos (VFAT)
+em particoes FAT16 do Nextor.
+
+Arquivo: UNZIPLFN.COM, 27224 bytes.
+
+Uso
+---
+  UNZIPLFN arquivo.zip [unidade:]
+
+Extrai SEMPRE na raiz da unidade indicada (padrao: a unidade atual).
+Precisa de 32 KB livres na mapper. Nao substitui arquivos ja existentes:
+cada item recusado aparece como "Error nn: nome".
+Com Nextor + FAT16: nome longo + alias 8.3. Sem isso: so 8.3.
+
+O que mudou desde o codigo recebido (AJUSTES 01..07)
+-----------------------------------------------------
+01 dos2_call: "call 0005h" -> "0x0005" (o build falhava).
+02 Inicio em 0100h (crt0 proprio, zera _DATA); o build para em erro e
+   confere que o programa termina abaixo de 8000h.
+03 Janela de 32 KB do DEFLATE em 2 segmentos da mapper (window.s); buffers
+   de nome 1024 -> 512 bytes; buffer de setor em 8000h (fora da imagem).
+04 _FLUSH com descarte (D=FFh) antes de ler ou gravar setores direto;
+   so da unidade de destino. O diretorio atual e guardado e restaurado
+   (o descarte fazia o DOS esquecer o diretorio atual).
+05 Sem espaco contiguo para o nome longo: o item sai em 8.3 com aviso.
+Correcoes achadas nos testes:
+ - _SEEK com as metades do deslocamento trocadas (DE = parte alta).
+ - Particao do Nextor nao tem 55h AAh no setor de boot: a montagem FAT16
+   recusava o disco. Agora exige o salto EBh/E9h e um BPB coerente.
+ - O ultimo componente do caminho virava pasta (todo arquivo virava pasta).
+ - SDCC 4.6.4 gerava codigo errado ao passar *ponteiro como struct por
+   valor: o alias ~1 era reaproveitado e as subpastas falhavam.
+ - Modo 8.3: cada arquivo criava uma pasta de topo nova; agora uma tabela
+   da execucao reaproveita a pasta.
+ - Mensagem de erro com codigo e nome do item.
+
+Testado (openMSX, CIEL Expert-Turbo + ram1mb + moonsound + SunriseIDE
+Nextor 2, C:\FTP\hd4gmsx.dsk)
+----------------------------------------------------------------------
+ - FAT16 do HD: 9 arquivos (STORE e DEFLATE, nome UTF-8, colisao de alias
+   ~1/~2, subpasta implicita, arquivo vazio, 61 KB com repeticoes a 20 KB
+   que cruzam os 2 segmentos da janela). Conferido LENDO A IMAGEM NO PC:
+   nome longo, alias, checksum LFN, tamanho e CRC-32 de todos: TUDO OK;
+   FAT1 = FAT2.
+ - 2a execucao sobre o mesmo destino: recusa os 9 (nada substituido);
+   diretorio atual preservado.
+ - Modo 8.3 no RAM disk H: (FAT12): uma pasta, estrutura e tamanhos certos.
+ - Tempo medido: 211 s emulados para extrair ~100 KB (lento).
+
+NAO testado / hipoteses
+-----------------------
+ - Expert 3 real (topo da TPA D606h: a pilha cabe, mas nao foi medido).
+ - Ajuste 05 (falta de espaco no diretorio): o caminho nao foi provocado.
+ - MSX-DOS 2 sem Nextor (o modo 8.3 foi testado sob Nextor, em FAT12).
+ - ZIP grande, muitos arquivos, pasta de diretorio cheia (sem expansao de
+   cluster de diretorio), ZIPs gerados por outros programas (PKZIP, 7-Zip).
+ - Nomes ZIP acima de 512 bytes sao recusados (erro), por memoria.
+
+Limites conhecidos
+------------------
+ - So extrai na raiz da unidade.
+ - Velocidade: o DEFLATE em C troca de segmento por byte; otimizar em asm
+   e um proximo passo.
+
+FONTES\ tem os fontes, o build.ps1 e a bateria de teste (teste\).
+Versao anterior do codigo (como recebido): RELEASES\R01\_ANTES.

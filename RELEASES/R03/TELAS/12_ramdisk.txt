@@ -1,0 +1,26 @@
+ Pixel Racer Deluxe/Track Data Level 3.dat                       3.003     (OK) 
+ Pixel Racer Deluxe/Track Data Level 4.dat                       3.004     (OK) 
+ Pixel Racer Deluxe/Car Sprites Red.spr                          2.048     (OK) 
+ Pixel Racer Deluxe/Car Sprites Blue.spr                         2.048     (OK) 
+ Pixel Racer Deluxe/Car Sprites Green.spr                        2.048     (OK) 
+ Pixel Racer Deluxe/High Scores.dat                                500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/01 Title Theme.mwm                1.500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/02 Race Day.mwm                   2.500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/03 Night Circuit.mwm              3.500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/04 Pit Stop.mwm                   4.500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/05 Final Lap.mwm                  5.500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/06 Victory.mwm                    6.500     (OK) 
+ Pixel Racer Deluxe/Soundtrack/Broken Sample.mwk                 3.000    (BAD) 
+ Pixel Racer Deluxe/Manual/Controls and Keys.txt                 3.104     (OK) 
+ Pixel Racer Deluxe/Manual/Track Editor Guide.txt                6.912     (OK) 
+ Pixel Racer Demo/DEMO.COM                                       4.000     (OK) 
+ Pixel Racer Demo/Demo Notes.txt                                   900     (OK) 
+┌─────────────────────────────────────────────────────────────────────────────┐ 
+│Done: 21 files, 4 folders, 129.740 bytes in 1:14.                            │ 
+│1 bad CRC                                                                    │ 
+│Free: 170.496 bytes on H:                                                    │ 
+└─────────────────────────────────────────────────────────────────────────────┘ 
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+
+emulated seconds: 82

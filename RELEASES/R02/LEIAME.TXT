@@ -1,0 +1,83 @@
+UNZIPLFN R02 (versao 0.2) - 2026-11-29
+======================================
+Arquivo: UNZIPLFN.COM, 47017 bytes.
+
+Uso
+---
+  UNZIPLFN [opcoes] arquivo.zip [membros...]
+
+  /D:caminho  extrai em caminho, criado se faltar (B:  B:\TEST  \TEMP  TEMP\FILES)
+  /L          lista, sem extrair
+  /T          testa: descompacta e confere o CRC, sem gravar
+  /O          sobrescreve (na FAT16 apaga tambem o nome longo antigo)
+  /V          verbose: caminho 8.3, tamanho, metodo, CRC, LFN/8.3
+  /Q          silencioso: so erros
+  /?          ajuda (tambem sem argumentos)
+  membros     filtros com * e ?, comparados com o nome longo; uma pasta pega
+              tudo abaixo dela
+  ESC ou CTRL+STOP: interrompe; o arquivo incompleto e apagado.
+
+O que entrou (AJUSTES 08 a 11, P2 opcao a)
+------------------------------------------
+08 ESC e CTRL+STOP: conferidos a cada 512 bytes, entre arquivos e no que a
+   BIOS ja guardou (buffer de teclas e INTFLG), entao um toque rapido conta.
+   Linha (STOP), arquivo incompleto apagado, nome longo reservado desfeito.
+   Rotina _DEFAB para quando o DOS encerra o programa.
+09/10 Opcoes acima e telas do mockup aprovado (TELAS\mockup_aprovado.html):
+   moldura no inicio e no fim, lista fora da moldura, estado a direita
+   ("37%" durante; (OK) (SKIP) (BAD) (ERR nn) (STOP)), amarelo no que nao
+   e (OK) e na linha em andamento.
+11 Pastas: nome truncado em 8, sem ~n; colisao -> .001 .. .999
+   (PIXELRAC, PIXELRAC.001).
+P2 Memoria em duas regioes: abaixo de 8000h so o que roda com a janela do
+   DEFLATE (ate 385Ah hoje); o resto do codigo vai ate B8A9h (limite C000h).
+
+Decisoes minhas (marcadas como suposicao)
+-----------------------------------------
+- Sem /D o destino e o DIRETORIO ATUAL (como o UNKAGO), nao mais a raiz.
+- Linhas e molduras com 79 colunas, nao 80: no console do MSX escrever na
+  80a coluna pula de linha sozinho.
+- O amarelo so aparece em SCREEN 0 com 80 colunas e saida no console; ao
+  sair do programa ele e apagado (a BIOS nao rola essa tabela e ficaria
+  lixo amarelo na tela depois).
+- Na tela o programa escreve pela BIOS (CHPUT), nao pelo DOS: assim o
+  CTRL+STOP passa pelo caminho limpo do programa (pelo DOS, a FAT2 ficava
+  diferente). Com a saida redirecionada (> arquivo) usa o DOS.
+- Nome UTF-8 na tela: letras acentuadas comuns viram o codigo do MSX
+  (tabela tipo CP437); outras viram "?".
+
+Testado no openMSX (CIEL Expert-Turbo + ram1mb + moonsound + Nextor 2,
+C:\FTP\hd4gmsx.dsk, pastas \SDCC\UNZIPLFN\REL*, e RAM disk H:)
+----------------------------------------------------------------------
+Telas em TELAS\ (.txt e .png). Conferido lendo a imagem no PC
+(FONTES\teste\verificar2.py):
+ - extracao completa: 21 arquivos com nome longo/alias/tamanho/CRC certos;
+   o arquivo de CRC estragado sai (BAD) e e apagado;
+ - 2a execucao: 21 (SKIP); com /O: tudo regravado;
+ - membros "*/soundtrack" e "*.txt": so o selecionado;
+ - /L, /T (pega o BAD), /V, /Q, /?;
+ - ESC e CTRL+STOP no meio de 61 KB: (STOP), nenhum arquivo incompleto,
+   nenhum nome longo orfao; diretorio atual preservado;
+ - modo 8.3 (RAM disk): PIXELRAC e PIXELRAC.001;
+ - amarelo: linha em andamento e (BAD) continuam certos depois de a tela
+   rolar.
+
+Medido e importante
+-------------------
+ - O proprio Nextor (DEL do DOS, sem o UNZIPLFN) libera o cluster so na
+   FAT1; a FAT2 fica com o cluster marcado. O DOS usa a FAT1; um chkdsk no
+   PC acusa a diferenca.
+ - Defeito achado e corrigido nesta R02: ao falhar um arquivo, o nome longo
+   reservado era desfeito ANTES de apagar o arquivo; com a reserva no fim do
+   diretorio isso escondia o arquivo do DOS e perdia clusters.
+
+NAO testado / limites
+---------------------
+ - Expert 3 real.
+ - Ajuste 05 (sem espaco no diretorio para o nome longo) nao foi provocado.
+ - Modo 8.3: arquivos de nome longo recebem o proximo ~n livre; numa 2a
+   execucao eles NAO sao reconhecidos como existentes (sem SKIP).
+ - Lento: ~130 KB em 5:40 emulados (o DEFLATE em C). Otimizar e outro passo.
+ - CTRL+STOP enquanto o DOS esta numa operacao de disco longa: nao provocado.
+
+Versao anterior: RELEASES\R02\_ANTES (e a R01 em RELEASES\R01).

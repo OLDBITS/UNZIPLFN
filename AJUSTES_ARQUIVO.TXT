@@ -1,0 +1,341 @@
+UNZIPLFN - AJUSTES
+==================
+Executar somente apos "processar".
+
+Diagnostico de 2026-11-28 (compilacao de teste fora do projeto; nada rodado no openMSX)
+- 12 de 13 modulos compilam; dos2_call.c falha (call 0005h). Com 0x0005 compila e linka.
+- Mapa: _CODE 0100h-64C3h (25,5 KB); _DATA 8000h-11580h (38 KB, passa de 64 KB);
+  _HOME (inicio do programa) em 11580h, nao em 0100h.
+- build.ps1 deixou .rel de 0 bytes em build\ sem avisar.
+
+Fila (processada em 2026-11-28 -> RELEASES\R01)
+-----------------------------------------------
+01 [feito] dos2_call.c: "call 0005h" -> "call 0x0005".
+02 [feito] Inicio em 0100h: src\crt0.s (zera _DATA), --code-loc 0x0140;
+   build para em erro e confere imagem < 8000h.
+03 [feito] Janela DEFLATE em 2 segmentos da mapper (src\window.s);
+   ZIP_NAME_BUFFER_SIZE 1024 -> 512; buffer de setor em 8000h.
+   Dados ate 7F9Ah.
+04 [feito] _FLUSH B=unidade D=FFh antes de ler/gravar setores direto;
+   diretorio atual guardado (_GETCD) e restaurado (_CHDIR) no fim.
+05 [feito, NAO provocado em teste] Sem espaco contiguo para o nome longo:
+   extrai em 8.3 e avisa.
+06 [feito] Teste no openMSX (hd4gmsx.dsk, raiz) + RAM disk H: para o modo 8.3.
+   Verificacao pelo PC (teste\verificar.py): TUDO OK.
+07 [feito] RELEASES\R01\UNZIPLFN.COM (27224 bytes), LEIAME.TXT, FONTES\.
+
+Correcoes achadas no teste (sem numero proprio, dentro do 06)
+- _SEEK: DE = parte alta, HL = parte baixa (estavam trocadas).
+- Particao Nextor sem 55AA no boot: montagem exige salto EBh/E9h + BPB.
+- Ultimo componente do caminho virava pasta.
+- SDCC 4.6.4: *ponteiro passado como struct por valor gerava codigo errado
+  (alias ~1 repetido, subpastas com Error 26). Contorno: copia local.
+- Modo 8.3: tabela da execucao para reaproveitar pastas.
+- Mensagem "Error nn: nome" por item.
+
+Fila processada em 2026-11-29 -> RELEASES\R02 (ver R02\LEIAME.TXT)
+-------------------------------
+08 [feito R02] Interromper a descompactacao por tecla.
+   Hoje: nenhuma tecla e lida; o que CTRL+C/CTRL+STOP faz nao foi medido.
+   Teclas decididas pelo usuario (2026-11-28): ESC e CTRL+STOP.
+   Proposta: ESC e CTRL+STOP conferidos entre arquivos e a cada bloco do
+   DEFLATE/STORE; e rotina de abort do DOS (_DEFAB, 63h) para quando o DOS
+   encerrar o programa. Na interrupcao: fechar o arquivo, apagar o arquivo
+   incompleto, desfazer as entradas LFN reservadas, devolver a mapper,
+   restaurar o diretorio atual e mostrar "Aborted by user.".
+   Os arquivos ja completos ficam. Testar no openMSX, apertando a tecla no
+   meio do arquivo de 61 KB, e conferir pelo PC que nao sobram LFN orfaos.
+
+09 [feito R02] Modo verbose.
+   Suposicao (padrao do MSX-DOS, sem pergunta): opcao /V em qualquer posicao.
+     UNZIPLFN arquivo.zip [unidade:] [/V]
+   Uma linha por item do ZIP (textos em ingles):
+     <nome no ZIP> -> <caminho 8.3>  <tamanho>  STORE|DEFLATE  LFN|8.3  OK|Error nn
+   Mais um resumo final: "n files, n folders, n errors, n bytes".
+   Sem /V: fica como hoje (so avisos e erros).
+   Dependencia de memoria: a imagem termina em 7F9Ah, com o limite em 8000h
+   (sobram ~100 B). Os itens 08 e 09 nao cabem assim. Sera preciso levar
+   buffers que nunca sao usados com a janela mapeada (scan_buffer e
+   local_name do zip_reader, ~1 KB) para a pagina 2, depois do buffer de
+   setor (8200h em diante). Isso faz parte do 09.
+   [SUBSTITUIDA pela P2 opcao a, em 2026-11-29]
+   Decisao do usuario (2026-11-28): o limite de 8000h para a imagem FICA,
+   como margem de seguranca. Nao separar o programa em duas regioes (o
+   DEFLATE abaixo de 8000h e o resto ate C000h). Abrir espaco movendo os
+   buffers, como esta acima.
+
+10 [feito R02] Linha de comando no padrao do UNKAGO / SofaUnZip (telas do
+   usuario, 2026-11-29). Suposicoes marcadas com (S):
+     UNZIPLFN [opcoes] arquivo.zip [membros...]
+   Opcoes podem vir em qualquer posicao (S). Texto do /? em ingles.
+   10a /D:caminho  extrair em caminho, criado se faltar (B:  B:\TEST  \TEMP
+                   TEMP\FILES). Acaba com o limite "so na raiz". As pastas
+                   criadas tambem recebem nome longo (S: o nome vem do jeito
+                   que foi digitado).
+                   O parametro posicional [unidade:] sai, porque /D:B: faz o
+                   mesmo (S).
+   10b /L          listar sem extrair: nome longo, tamanho, metodo, data.
+   10c /T          testar: descompacta e confere o CRC sem gravar nada.
+   10d /O          sobrescrever arquivos existentes. Com LFN, apaga tambem as
+                   entradas LFN antigas antes de gravar.
+   10e /Q          silencioso: so erros.
+   10f /V          verbose (item 09).
+   10g /?          ajuda. Sem argumentos tambem mostra a ajuda.
+   10h membros     filtros com * e ?, comparados com o NOME LONGO do ZIP.
+                   Nomear uma pasta extrai tudo o que estiver abaixo dela.
+   Fora (S): /W (so banner), /B (tamanho do buffer), /C (concatenar),
+   /D offsets e /F (sem CRC: inseguro).
+   DEPENDE DE MEMORIA: o item 10 todo nao cabe abaixo de 8000h (decisao do
+   item 09). Ver a pergunta P2.
+   LAYOUT APROVADO pelo usuario em 2026-11-29: docs\mockup\saida_proposta.html
+   (gerado por gerar_mockup.py; artifact TeEwCEF4waSgo1fd3K8JTN). Telas /?,
+   padrao, /V, /L em caixa, /T, existe e /O, membros, ESC, /Q e 8.3, com o
+   2o par de cores (amarelo, atributo de piscar do TEXT2 sem piscar).
+   Implementar exatamente como no mockup.
+   LAYOUT DA EXECUCAO APROVADO em 2026-11-29 (versao 6 do artifact):
+   - moldura so no inicio (ZIP, destino, itens, espaco livre, LFN sim/nao)
+     e no fim (resumo com as contagens de skipped/bad/error);
+   - lista FORA da moldura, uma linha por item, na ordem do ZIP:
+     nome (ate 61) | tamanho (9) | estado (8) a direita;
+   - estado: "37%" durante (amarelo, atualiza na propria linha); no fim
+     (OK), (SKIP), (BAD), (ERR nn) ou (STOP). Os que nao sao (OK) ficam
+     em amarelo.
+   - A grade no estilo HotDIR foi recusada.
+   - As abas antigas "padrao", "existe//O", "membros", "ESC" e "8.3" do
+     mockup ainda tem o estado a esquerda. Na implementacao seguem o layout
+     aprovado acima (S).
+
+11 [feito R02] Nome 8.3 das PASTAS (pedido do usuario, 2026-11-29, IMPORTANTE).
+   A pasta e restaurada com o nome de origem truncado em 8 caracteres, SEM o
+   "~n". Quando varias pastas comecam pelos mesmos 8 caracteres, a extensao
+   recebe a sequencia 001..999.
+     Pixel Racer Deluxe  -> PIXELRAC
+     Pixel Racer Demo    -> PIXELRAC.001
+     Pixel Racer Docs    -> PIXELRAC.002
+   Suposicoes (S):
+   - A primeira pasta fica sem extensao; a sequencia comeca na segunda
+     (001). CONFIRMADO pelo usuario em 2026-11-29. Pastas ja existentes no
+     destino contam.
+   - Para truncar: maiusculas, espacos e pontos removidos, caractere
+     invalido -> "_" (a mesma regra de hoje, so que sem o "~n").
+   - Pasta cujo nome ja e 8.3 valido (ex.: "DATA.OLD") fica como esta; so
+     ganha numero na extensao se colidir.
+   - Mais de 999 colisoes: erro, e o item nao e extraido.
+   - Em FAT16 do Nextor a pasta continua recebendo o nome longo;
+     so muda o alias 8.3.
+   - ARQUIVOS seguem a regra atual (~1, ~2...).
+   O mockup sera atualizado com esses nomes (PIXELR~1 -> PIXELRAC).
+
+Propostas da pesquisa de LFN de 2026-11-29 (aguardam decisao; nao estao na fila)
+- PR1 Medir no openMSX o que o Nextor faz com um arquivo que tem LFN: DEL,
+     REN, COPY, MOVE e CHKDSK. O wiki do msx.org (M File Manager) diz que
+     isso corrompe a FAT, mas ninguem mediu. Conferir pelo PC (verificar.py).
+- PR2 LFN tambem em FAT12 (disquete, RAM disk): o VFAT e o mesmo nas duas.
+     Hoje o programa so grava LFN em FAT16.
+- PR3 Raiz da FAT16 (512 entradas): cada nome longo gasta ate 21 entradas.
+     Avisar antes de extrair na raiz quando nao houver entradas livres
+     suficientes.
+
+Pendente de decisao do usuario
+------------------------------
+P2 [DECIDIDO 2026-11-29: opcao a] Substitui a decisao do item 09 (limite
+   de 8000h). Abaixo de 8000h fica so o que roda com a janela mapeada:
+   window.s, inflate.c, crc32.c, os buffers e o estado deles, e o dos_call.
+   O resto do codigo e dos dados vai ate ~C000h. O buffer de setor sai de
+   8000h. O build confere as duas regioes; o inflate devolve a pagina 2 ao
+   TPA antes de retornar.
+   Espaco para o item 10 (estimativa: varios KB de codigo, nao medido).
+   Opcoes:
+   a) Liberar o programa ate ~C000h, deixando abaixo de 8000h so o que roda
+      com a janela mapeada (recomendado; o YMPLAY usa essa divisao).
+   b) Manter o limite de 8000h e fazer so parte do item 10.
+P1 [feito 2026-11-28, "sim" do usuario] 22 pastas de teste apagadas da raiz
+   do hd4gmsx.dsk com teste\limpar_raiz.py (26 entradas, 62 clusters).
+   Backup de raiz+FATs: teste\backup_raiz_fats.bin (desfazer: --restaurar).
+
+12 [feito R03, meta 12c NAO atingida no HD] VELOCIDADE (pedido do usuario, 2026-11-29, comparando com o
+   UNKAGO de C:\FTP\KAGO). Medido no openMSX (CIEL Expert-Turbo, mesmo
+   TEST2.ZIP, 130 KB, extraindo no RAM disk H:, relogio emulado):
+     UNKAGO 1.0.1 ...................  87,9 s
+     UNZIPLFN R02 ................... 246,8 s  (2,8x mais lento)
+     UNZIPLFN /T (sem gravar) ....... 195,6 s
+     UNZIPLFN /T com CRC desligado ..  80,6 s  -> o CRC-32 gasta 115 s
+   Causas lidas no codigo: o CRC-32 e calculado bit a bit, com contas de
+   32 bits em C (8 voltas por byte). O DEFLATE le a entrada bit a bit, com
+   uma chamada de funcao por bit, decodifica o Huffman bit a bit e chama a
+   janela da mapper uma vez por byte.
+   Plano:
+   12a CRC-32 por tabela de 1 KB, em asm (regiao baixa).
+   12b DEFLATE: leitor de bits em asm; Huffman por tabela (consulta de 9
+       bits de uma vez); copia das repeticoes em blocos dentro da janela;
+       contadores de 16 bits no laco.
+   12c Meta: ficar abaixo do UNKAGO no mesmo teste (88 s). Medir de novo
+       com run_compara.tcl.
+   Para a medicao foram copiados para \SDCC\UNZIPLFN do HD: UNKAGO.COM
+   (copia do original) e UZNOCRC.COM (variante de teste, sem CRC).
+
+13 [feito R03] DIRETIVA do usuario (2026-11-29): codigo 100% nos padroes do
+   hardware MSX / MSX-DOS 2 / Nextor; nada herdado do CP/M, principalmente
+   a escrita de video. Levantamento no codigo da R02:
+   HERANCA CP/M -> TROCAR
+   13a Textos com '$' no fim e _STROUT (09h) / _CONOUT (02h).
+       -> tela pela BIOS do MSX (CHPUT 00A2h, posicao do cursor com POSIT
+          00C6h) via CALSLT; com saida redirecionada, _WRITE (49h) no
+          handle 1 do DOS 2. Fim dos textos com '$'.
+   13b Linha de comando lida em 0080h/0081h (area do CP/M).
+       -> _GENV (6Bh) da variavel "PARAMETERS" do MSX-DOS 2.
+   13c Saida do programa com "jp 0" (warm boot do CP/M).
+       -> _TERM (62h), com codigo de erro (0 = ok) para os .BAT.
+   13d _ALLOC (1Bh, grupo compativel com CP/M) para o espaco livre.
+       -> _DSPACE (76h) do Nextor; _ALLOC so sem Nextor.
+   13e _CURDRV (19h, grupo CP/M) -> fica so se nao houver equivalente no
+       DOS 2 (S: _GETDRV? conferir no manual antes de trocar).
+   PADRAO MSX QUE FALTA
+   13f Portas do VDP fixas em 98h/99h -> ler as portas na ROM principal
+       (0006h = leitura, 0007h = escrita) via RDSLT, como pede o padrao MSX.
+   13g Teclado lido direto no PPI (A9h/AAh) -> BIOS SNSMAT (0141h) via
+       CALSLT.
+   FICA (e do proprio MSX-DOS / Nextor)
+   - Chamadas ao DOS por 0005h: e a entrada documentada do MSX-DOS 2 para
+     programas .COM (MSX-DOS2 Function Specification). CONFIRMADO pelo
+     usuario em 2026-11-29.
+   - _SETDTA (1Ah): o Nextor exige o DTA para _RDDRV/_WRDRV (manual do
+     Nextor 3.0, secao 3.3).
+
+14 [pendente] DEFEITO relatado pelo usuario (2026-11-29): Expert 3 real, R03,
+   ZIP "Metal_Dragon_(MSX2+,_Moonsound).zip" (C:\FTP\Outgoing). Os itens
+   03, 04 e 05 (.vgz) sairam SO EM 8.3 (correcao do usuario: nao foram os
+   Metal Dragon.*). O /V mostrou "8.3" e o VGMPlay4 confirmou.
+   Numa pasta NOVA no openMSX nao reproduz: os 12 saem com LFN (pasta MD,
+   conferido pelo PC).
+   CAUSA MEDIDA (2026-11-29): buracos no diretorio de destino. O nome longo
+   e reservado a partir da PRIMEIRA entrada livre, porque e la que o DOS poe
+   o 8.3. Se ela e um buraco de arquivo apagado menor que o nome longo, o
+   item cai no ajuste 05 (so 8.3); o DOS tapa o buraco com o 8.3 e os
+   itens seguintes voltam a ter LFN. Teste: pasta HOLE com A..F.TXT,
+   apagados B e D (2 buracos de 1 entrada) -> "2 kept 8.3 only".
+   RESULTADO DO TESTE (2026-12-03, Haiku 5.5, openMSX): o 14a (procura de
+   N+1 slots consecutivos) NAO resolve. Na pasta HOLE3, antes da extracao,
+   os buracos estao em slots ISOLADOS (3 e 5, entre arquivos 8.3 vivos). O
+   nome longo do Metal Dragon.txt precisa de 3 slots consecutivos (2 LFN +
+   1 8.3). Juntar buracos separados exige mover um arquivo vivo: descartado.
+   Logo, o caminho que resolve e o 14b (aumentar o diretorio com temporarios).
+   Proposta de correcao (ATUALIZADA):
+   14b (PRINCIPAL) [FEITO NO CODIGO 2026-12-03 (src\zip_extract.c: prepare_lfn_grow,
+       tmp_release, limpeza no abort). Build -Diag OK (52711 B, limite D000h).
+       BUILD RELEASE BLOQUEADO pelo limite de memoria.
+       Build original (sem 14b) terminava em C7BBh; com 14b, CA39h (release,
+       limite C800h): faltam ~570 bytes. Opcoes: (a) cortar codigo; (b) subir o
+       limite (arriscado: pilha com ~2,8 KB medidos). Movi fat16_lfn e vfat_lfn
+       para a regiao baixa: nao muda o total (a alta vem logo depois da baixa).
+       Decisao do usuario. Ate la, nao ha UNZIPLFN.COM de release com 14b.
+       DECIDIDO 2026-12-03, "sim" do usuario:
+       Sem sequencia contigua, criar arquivos temporarios (UNZ$TMP.nnn) dentro
+       da pasta de destino ate o DOS alocar um cluster novo do diretorio,
+       apagar os temporarios e gravar o LFN nesse espaco. Limpeza tambem no
+       aborto e nos erros. So em subdiretorio (a raiz nao cresce). Teste so
+       com imagem de cluster pequeno, copia (o hd4gmsx.dsk tem 64 KB e nao
+       reproduz).
+   14a Quando o primeiro espaco livre nao couber o nome longo, ocupar os
+       buracos ANTES do primeiro espaco que caiba com entradas provisorias
+       (que o DOS ve como usadas), gravar o LFN nesse espaco, deixar o DOS
+       criar o 8.3 logo depois, e devolver os buracos como livres (E5h).
+       Desfazer tambem no abort e nos erros. Limite: no maximo 64 entradas
+       de buraco; acima disso continua o 8.3 com aviso.
+   14b Fim do diretorio sem lugar (cluster cheio): o mesmo truque nao
+       basta; fazer o DOS aumentar o diretorio (temporarios) e tentar de
+       novo. Nao foi observado ainda; so com cluster pequeno.
+   14c Testes: pasta HOLE (buracos de 1 e 2 entradas) e a pasta MD; conferir
+       pelo PC que todos tem LFN e que os buracos voltaram livres.
+   Para o teste ficaram em \SDCC\UNZIPLFN do HD: as pastas MD e HOLE e
+   METALDRG.ZIP (copia do ZIP).
+
+15 [feito no codigo, 2026-12-03, build em build\ (nao e release)] Trocar o
+   destaque amarelo pelo VERDE (linha em andamento, estados que nao sao (OK),
+   o 2o par de cores do TEXT2).
+   Feito: src\ui.c, ui_init: fg2 = 3 (verde claro) em vez de 11 (amarelo
+   claro); se o fundo for 3, usa 15. Comentarios atualizados. Build: UNZIPLFN.COM
+   50875 bytes, alta 4546h-C7BBh (limite C800h), so warnings de antes.
+   Correcao de uma suposicao anterior: no MSX, a cor 8 e vermelho medio; o
+   verde medio e a 2 (tabela de cores do TMS9918/V9938). Escolhi a 3 (verde
+   claro) por contraste sobre o azul (4). Confirmar no openMSX.
+   TESTE 2026-12-03 (openMSX, copia do disco): a cor so aparece em SCREEN 0 com
+   80 colunas. O 1o teste foi em 40 colunas e nao valia; refeito com "mode 80"
+   (SCRMOD=0, LINLEN=80). Em 80 colunas o cabecalho "UNZIPLFN 0.2" e "long names
+   on" saiu em verde. A linha em andamento nao foi capturada (a captura de 60 s
+   nao pegou). Mockup atualizado (2026-12-03, pedido do usuario): docs\mockup\saida_proposta.html,
+   modelo.html e gerar_mockup.py: PAL.fg2 = [62,184,73] (verde claro), textos
+   "amarelo" -> "verde". Nao conferido num navegador ainda.
+   Nao muda o motor de extracao. Release: nao criada (regra: uma por vez,
+   R03 ainda nao avaliada pelo usuario).
+
+Pendentes depois da R02 (nao estao na fila)
+- [feito 2026-11-29, "sim" do usuario] 26 pastas de teste apagadas de
+  \SDCC\UNZIPLFN com teste\limpar_testes.py (E5 tambem nas entradas de dentro,
+  311 clusters liberados nas 2 FATs). Backup: teste\backup_testes.bin
+  (--restaurar). Depois: nenhum cluster sem dono, nenhum LFN orfao; resta 1
+  diferenca FAT1 x FAT2 (cluster 6937) deixada pelo DEL do proprio Nextor.
+  Antes era: aguarda "sim". As OUT* tem 4 entradas escondidas e 2 clusters perdidos
+  (defeito da 1a bateria, ja corrigido); a pasta OUT2 tem uma entrada velha
+  STORED~1.BIN, que veio do limpar_raiz.py de 2026-11-28 (ele liberou os
+  clusters sem marcar E5 nas entradas de dentro das pastas). Corrigir o
+  script antes de usar de novo.
+- Velocidade do DEFLATE (~380 B/s no openMSX).
+- PR1..PR3 (pesquisa de LFN) continuam como propostas.
+Resultado do 12 na R03 (2026-11-29, relogio emulado, TEST2.ZIP):
+  RAM disk: UNKAGO 87,9 s x UNZIPLFN 90,0 s (era 246,8)
+  HD:       UNKAGO 115,8 s x UNZIPLFN 216,5 s (era 239,4)
+  Por fase: a gravacao do arquivo no HD e o que falta (nomes longos ~17 s).
+  PROPOSTA (aguarda decisao): 12d investigar a gravacao no HD (tamanho e
+  lugar do buffer de escrita: hoje 2 KB na pagina 1; o UNKAGO grava rapido).
+Limpeza depois da R03 (2026-11-29, "sim" do usuario): 32 pastas de teste e
+UNKAGO.COM, UZNOCRC.COM e UZ2K.COM apagados de \SDCC\UNZIPLFN com
+limpar_testes.py (511 clusters). Backup: teste\backup_testes_r03.bin.
+Depois: so UNZIPLFN.COM, TEST.ZIP e TEST2.ZIP; nenhum cluster sem dono.
+Ajustes 14b, 16 e 17 (2026-12-04)
+---------------------------------
+14b [codigo feito, nao testado com cluster pequeno] prepare_lfn_grow em
+   src\zip_extract.c: sem sequencia no diretorio, cria UNZ.nnn (ate 128)
+   ate o DOS crescer o diretorio; apaga os temporarios depois do dos_create;
+   limpeza tambem no abort. fat16_lfn e vfat_lfn foram para a regiao baixa.
+   Falta: teste com imagem FAT16 de cluster pequeno (copia).
+16 [feito] /L sem moldura: colunas nome | tamanho | compactado | metodo | data.
+   Suposicao minha (o mockup ainda tem a moldura). ui_time e ui_list_bottom
+   removidas.
+17 [feito] Sem molduras no resumo (ui_box_text so escreve o texto).
+   Mockup ainda tem as molduras. Limite da regiao alta: C800h -> C85Ah (+90 B,
+   pedido do usuario). Release: 51026 bytes, alta termina em C852h; fundo da
+   pilha no Expert 3 ~CB05h (folga ~690 B).
+Teste openMSX 2026-12-04 (copia do disco, build\UNZIPLFN.COM, bateria
+   teste\run_r02.tcl com saida em teste\r04): ajuda, /L, /T, extracao (21
+   arquivos, 1 BAD CRC esperado em Broken Sample.mwk), de novo (SKIP), /O,
+   membros, /V, /Q, ESC e CTRL+STOP (ambos param no 1o arquivo), RAM disk H:
+   (ok, 74 s). Na lista /L, o cabecalho saiu da tela (rolagem), nao conferido.
+   NAO conferido pelo PC (verificar2.py aponta para o disco original).
+
+Ajuste 14b - TESTE 2026-12-04 (imagem de cluster de 512 bytes, copia)
+   Imagem: teste\mkimg512.py (MBR + setor 0 como o hd4gmsx.dsk, FAT16, 512 B por
+   cluster, 16 MB). Sem o setor 0 igual ao original, o openMSX recusava a
+   tabela de particoes ("No (or invalid) partition table"); descoberto por
+   comparacao. Sem COMMAND2.COM, MSXDOS.SYS e NEXTOR.SYS na raiz, o Nextor cai no
+   BASIC: os tres foram copiados do original por teste\extrai_sys_orig.py (leitura).
+   Pasta FULL com 14 arquivos 8.3 (16 entradas = cheio). Comando:
+   unziplfn test2.zip /d:full /v *demo*  (teste\run_14b.tcl)
+   RESULTADO: "Pixel Racer Demo/" foi criada com LFN (OK); o DEMO.COM ficou 8.3 (ok,
+   nome ja e 8.3); "Demo Notes.txt" -> DEMONO~1.TXT com LFN (OK). Conferido no
+   disco (teste\verifica14b.py): o LFN "Pixel Racer Demo" esta nas entradas 17-18,
+   o 8.3 PIXELRAC logo depois; o temporario UNZ 000 foi apagado (E5), so 1
+   temporario foi preciso.
+   NAO conferido: FAT1 x FAT2, clusters perdidos (verificar2.py aponta para o disco
+   original), ESC/CTRL+STOP com cluster pequeno, aborto com temporarios vivos.
+
+Ajuste 14b - conferencia FAT (2026-12-04, imagem de teste teste\mkimg512.py)
+   FAT1 == FAT2: sim. Clusters usados: 303; perdidos: 0; cruzados: 0
+   (teste\confere_fat.py). NAO testado: aborto com temporario vivo (a janela
+   entre o temporario e o dos_create e curta; o caminho de limpeza esta no codigo).
+
+Release (2026-12-04): RELEASES\R04\UNZIPLFN.COM, 51026 bytes = PROXIMA release.
+   Contem os ajustes 14b, 15, 16 e 17 (ver RELEASES\R04\LEIAME.TXT).
+   R03 (50908 bytes) foi usada no Expert 3 e gerou o defeito do ajuste 14;
+   nao ha aprovacao formal registrada. Nao criar R05 antes de avaliar a R04.
+   Pendente no Expert 3 real: cor verde, 14b (pasta cheia), aborto com temporario.

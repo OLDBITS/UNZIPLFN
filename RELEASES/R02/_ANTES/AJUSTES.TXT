@@ -1,0 +1,154 @@
+UNZIPLFN - AJUSTES
+==================
+Executar somente apos "processar".
+
+Diagnostico de 2026-11-28 (compilacao de teste fora do projeto; nada rodado no openMSX)
+- 12 de 13 modulos compilam; dos2_call.c falha (call 0005h). Com 0x0005 compila e linka.
+- Mapa: _CODE 0100h-64C3h (25,5 KB); _DATA 8000h-11580h (38 KB, passa de 64 KB);
+  _HOME (inicio do programa) em 11580h, nao em 0100h.
+- build.ps1 deixou .rel de 0 bytes em build\ sem avisar.
+
+Fila (processada em 2026-11-28 -> RELEASES\R01)
+-----------------------------------------------
+01 [feito] dos2_call.c: "call 0005h" -> "call 0x0005".
+02 [feito] Inicio em 0100h: src\crt0.s (zera _DATA), --code-loc 0x0140;
+   build para em erro e confere imagem < 8000h.
+03 [feito] Janela DEFLATE em 2 segmentos da mapper (src\window.s);
+   ZIP_NAME_BUFFER_SIZE 1024 -> 512; buffer de setor em 8000h.
+   Dados ate 7F9Ah.
+04 [feito] _FLUSH B=unidade D=FFh antes de ler/gravar setores direto;
+   diretorio atual guardado (_GETCD) e restaurado (_CHDIR) no fim.
+05 [feito, NAO provocado em teste] Sem espaco contiguo para o nome longo:
+   extrai em 8.3 e avisa.
+06 [feito] Teste no openMSX (hd4gmsx.dsk, raiz) + RAM disk H: para o modo 8.3.
+   Verificacao pelo PC (teste\verificar.py): TUDO OK.
+07 [feito] RELEASES\R01\UNZIPLFN.COM (27224 bytes), LEIAME.TXT, FONTES\.
+
+Correcoes achadas no teste (sem numero proprio, dentro do 06)
+- _SEEK: DE = parte alta, HL = parte baixa (estavam trocadas).
+- Particao Nextor sem 55AA no boot: montagem exige salto EBh/E9h + BPB.
+- Ultimo componente do caminho virava pasta.
+- SDCC 4.6.4: *ponteiro passado como struct por valor gerava codigo errado
+  (alias ~1 repetido, subpastas com Error 26). Contorno: copia local.
+- Modo 8.3: tabela da execucao para reaproveitar pastas.
+- Mensagem "Error nn: nome" por item.
+
+Fila nova (aguarda "processar")
+-------------------------------
+08 [pendente] Interromper a descompactacao por tecla.
+   Hoje: nenhuma tecla e lida; o que CTRL+C/CTRL+STOP faz nao foi medido.
+   Teclas decididas pelo usuario (2026-11-28): ESC e CTRL+STOP.
+   Proposta: ESC e CTRL+STOP conferidos entre arquivos e a cada bloco do
+   DEFLATE/STORE; e rotina de abort do DOS (_DEFAB, 63h) para quando o DOS
+   encerrar o programa. Na interrupcao: fechar o arquivo, apagar o arquivo
+   incompleto, desfazer as entradas LFN reservadas, devolver a mapper,
+   restaurar o diretorio atual e mostrar "Aborted by user.".
+   Os arquivos ja completos ficam. Testar no openMSX, apertando a tecla no
+   meio do arquivo de 61 KB, e conferir pelo PC que nao sobram LFN orfaos.
+
+09 [pendente] Modo verbose.
+   Suposicao (padrao do MSX-DOS, sem pergunta): opcao /V em qualquer posicao.
+     UNZIPLFN arquivo.zip [unidade:] [/V]
+   Uma linha por item do ZIP (textos em ingles):
+     <nome no ZIP> -> <caminho 8.3>  <tamanho>  STORE|DEFLATE  LFN|8.3  OK|Error nn
+   Mais um resumo final: "n files, n folders, n errors, n bytes".
+   Sem /V: fica como hoje (so avisos e erros).
+   Dependencia de memoria: a imagem termina em 7F9Ah, com o limite em 8000h
+   (sobram ~100 B). Os itens 08 e 09 nao cabem assim. Sera preciso levar
+   buffers que nunca sao usados com a janela mapeada (scan_buffer e
+   local_name do zip_reader, ~1 KB) para a pagina 2, depois do buffer de
+   setor (8200h em diante). Isso faz parte do 09.
+   [SUBSTITUIDA pela P2 opcao a, em 2026-11-29]
+   Decisao do usuario (2026-11-28): o limite de 8000h para a imagem FICA,
+   como margem de seguranca. Nao separar o programa em duas regioes (o
+   DEFLATE abaixo de 8000h e o resto ate C000h). Abrir espaco movendo os
+   buffers, como esta acima.
+
+10 [pendente] Linha de comando no padrao do UNKAGO / SofaUnZip (telas do
+   usuario, 2026-11-29). Suposicoes marcadas com (S):
+     UNZIPLFN [opcoes] arquivo.zip [membros...]
+   Opcoes podem vir em qualquer posicao (S). Texto do /? em ingles.
+   10a /D:caminho  extrair em caminho, criado se faltar (B:  B:\TEST  \TEMP
+                   TEMP\FILES). Acaba com o limite "so na raiz". As pastas
+                   criadas tambem recebem nome longo (S: o nome vem do jeito
+                   que foi digitado).
+                   O parametro posicional [unidade:] sai, porque /D:B: faz o
+                   mesmo (S).
+   10b /L          listar sem extrair: nome longo, tamanho, metodo, data.
+   10c /T          testar: descompacta e confere o CRC sem gravar nada.
+   10d /O          sobrescrever arquivos existentes. Com LFN, apaga tambem as
+                   entradas LFN antigas antes de gravar.
+   10e /Q          silencioso: so erros.
+   10f /V          verbose (item 09).
+   10g /?          ajuda. Sem argumentos tambem mostra a ajuda.
+   10h membros     filtros com * e ?, comparados com o NOME LONGO do ZIP.
+                   Nomear uma pasta extrai tudo o que estiver abaixo dela.
+   Fora (S): /W (so banner), /B (tamanho do buffer), /C (concatenar),
+   /D offsets e /F (sem CRC: inseguro).
+   DEPENDE DE MEMORIA: o item 10 todo nao cabe abaixo de 8000h (decisao do
+   item 09). Ver a pergunta P2.
+   LAYOUT APROVADO pelo usuario em 2026-11-29: docs\mockup\saida_proposta.html
+   (gerado por gerar_mockup.py; artifact TeEwCEF4waSgo1fd3K8JTN). Telas /?,
+   padrao, /V, /L em caixa, /T, existe e /O, membros, ESC, /Q e 8.3, com o
+   2o par de cores (amarelo, atributo de piscar do TEXT2 sem piscar).
+   Implementar exatamente como no mockup.
+   LAYOUT DA EXECUCAO APROVADO em 2026-11-29 (versao 6 do artifact):
+   - moldura so no inicio (ZIP, destino, itens, espaco livre, LFN sim/nao)
+     e no fim (resumo com as contagens de skipped/bad/error);
+   - lista FORA da moldura, uma linha por item, na ordem do ZIP:
+     nome (ate 61) | tamanho (9) | estado (8) a direita;
+   - estado: "37%" durante (amarelo, atualiza na propria linha); no fim
+     (OK), (SKIP), (BAD), (ERR nn) ou (STOP). Os que nao sao (OK) ficam
+     em amarelo.
+   - A grade no estilo HotDIR foi recusada.
+   - As abas antigas "padrao", "existe//O", "membros", "ESC" e "8.3" do
+     mockup ainda tem o estado a esquerda. Na implementacao seguem o layout
+     aprovado acima (S).
+
+11 [pendente] Nome 8.3 das PASTAS (pedido do usuario, 2026-11-29, IMPORTANTE).
+   A pasta e restaurada com o nome de origem truncado em 8 caracteres, SEM o
+   "~n". Quando varias pastas comecam pelos mesmos 8 caracteres, a extensao
+   recebe a sequencia 001..999.
+     Pixel Racer Deluxe  -> PIXELRAC
+     Pixel Racer Demo    -> PIXELRAC.001
+     Pixel Racer Docs    -> PIXELRAC.002
+   Suposicoes (S):
+   - A primeira pasta fica sem extensao; a sequencia comeca na segunda
+     (001). CONFIRMADO pelo usuario em 2026-11-29. Pastas ja existentes no
+     destino contam.
+   - Para truncar: maiusculas, espacos e pontos removidos, caractere
+     invalido -> "_" (a mesma regra de hoje, so que sem o "~n").
+   - Pasta cujo nome ja e 8.3 valido (ex.: "DATA.OLD") fica como esta; so
+     ganha numero na extensao se colidir.
+   - Mais de 999 colisoes: erro, e o item nao e extraido.
+   - Em FAT16 do Nextor a pasta continua recebendo o nome longo;
+     so muda o alias 8.3.
+   - ARQUIVOS seguem a regra atual (~1, ~2...).
+   O mockup sera atualizado com esses nomes (PIXELR~1 -> PIXELRAC).
+
+Propostas da pesquisa de LFN de 2026-11-29 (aguardam decisao; nao estao na fila)
+- PR1 Medir no openMSX o que o Nextor faz com um arquivo que tem LFN: DEL,
+     REN, COPY, MOVE e CHKDSK. O wiki do msx.org (M File Manager) diz que
+     isso corrompe a FAT, mas ninguem mediu. Conferir pelo PC (verificar.py).
+- PR2 LFN tambem em FAT12 (disquete, RAM disk): o VFAT e o mesmo nas duas.
+     Hoje o programa so grava LFN em FAT16.
+- PR3 Raiz da FAT16 (512 entradas): cada nome longo gasta ate 21 entradas.
+     Avisar antes de extrair na raiz quando nao houver entradas livres
+     suficientes.
+
+Pendente de decisao do usuario
+------------------------------
+P2 [DECIDIDO 2026-11-29: opcao a] Substitui a decisao do item 09 (limite
+   de 8000h). Abaixo de 8000h fica so o que roda com a janela mapeada:
+   window.s, inflate.c, crc32.c, os buffers e o estado deles, e o dos_call.
+   O resto do codigo e dos dados vai ate ~C000h. O buffer de setor sai de
+   8000h. O build confere as duas regioes; o inflate devolve a pagina 2 ao
+   TPA antes de retornar.
+   Espaco para o item 10 (estimativa: varios KB de codigo, nao medido).
+   Opcoes:
+   a) Liberar o programa ate ~C000h, deixando abaixo de 8000h so o que roda
+      com a janela mapeada (recomendado; o YMPLAY usa essa divisao).
+   b) Manter o limite de 8000h e fazer so parte do item 10.
+P1 [feito 2026-11-28, "sim" do usuario] 22 pastas de teste apagadas da raiz
+   do hd4gmsx.dsk com teste\limpar_raiz.py (26 entradas, 62 clusters).
+   Backup de raiz+FATs: teste\backup_raiz_fats.bin (desfazer: --restaurar).

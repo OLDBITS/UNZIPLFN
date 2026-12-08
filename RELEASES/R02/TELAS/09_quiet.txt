@@ -1,0 +1,26 @@
+A:\SDCC\UNZIPLFN>unziplfn test2.zip /d:rel4 /q                                  
+Error Pixel Racer Deluxe/Soundtrack/Broken Sample.mwk    bad CRC                
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+emulated seconds: 362

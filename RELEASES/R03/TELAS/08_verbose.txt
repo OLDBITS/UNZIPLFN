@@ -1,0 +1,26 @@
+A:\SDCC\UNZIPLFN>unziplfn test2.zip /d:r3z3 /v *demo*                           
+┌─────────────────────────────────────────────────────────────────────────────┐ 
+│UNZIPLFN 0.2                                      Nextor FAT16: long names on│ 
+│Archive: test2.zip                                                           │ 
+│Target : A:\SDCC\UNZIPLFN\r3z3                                               │ 
+│3 items, 2 files, 1 folder, 4.900 bytes, 23 not selected                     │ 
+│Free   : 3.735.355.392 bytes on A:   enough                                  │ 
+└─────────────────────────────────────────────────────────────────────────────┘ 
+Pixel Racer Demo/                                                               
+  -> PIXELRAC                  <Dir>                             LFN    (OK)    
+Pixel Racer Demo/DEMO.COM                                                       
+  -> PIXELRAC\DEMO.COM         4.000  Deflate  0%  CRC 409BA9AC  8.3    (OK)    
+Pixel Racer Demo/Demo Notes.txt                                                 
+  -> PIXELRAC\DEMONO~1.TXT       900  Deflate 91%  CRC 06CCE4D8  LFN    (OK)    
+┌─────────────────────────────────────────────────────────────────────────────┐ 
+│Done: 2 files, 1 folder, 4.900 bytes in 0:18.   No errors.                   │ 
+│Free: 3.735.158.784 bytes on A:                                              │ 
+└─────────────────────────────────────────────────────────────────────────────┘ 
+                                                                                
+A:\SDCC\UNZIPLFN>                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+emulated seconds: 40

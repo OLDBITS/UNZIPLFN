@@ -1,0 +1,59 @@
+UNZIPLFN R03 (versao 0.2, ajustes 12 e 13) - 2026-11-29
+=======================================================
+Arquivo: UNZIPLFN.COM, 50908 bytes. Uso e telas iguais aos da R02.
+
+Velocidade (ajuste 12) - medido no openMSX, mesmo TEST2.ZIP (130 KB),
+relogio emulado (TELAS\ram_*.txt e hd_*.txt):
+                         UNKAGO 1.0.1    R02        R03
+  extrair no RAM disk       87,9 s     246,8 s     90,0 s  (2% atras)
+  extrair no HD            115,8 s     239,4 s    216,5 s  (1,9x mais lento)
+  /T (testar, sem gravar)      -       195,6 s     59 s
+O que mudou:
+ 12a CRC-32 por tabela em asm (antes bit a bit em C: 115 s de 196 s no /T).
+ 12b DEFLATE: bits num buffer de 16 bits; Huffman por tabela (9 bits para
+     literais, 7 para distancias); repeticoes copiadas em asm direto na
+     janela da mapper (win_match); contagens de 32 bits a cada bloco.
+ Buffer de saida 512 -> 2048 bytes: menos chamadas _WRITE (no HD, de 239 s
+ para ~203-216 s, conforme o estado do disco).
+ Sincronia com os buffers do DOS so quando preciso (flush sem descarte antes
+ de ler setores, so se o DOS gravou; descarte so depois de gravar setores).
+META 12c NAO ATINGIDA NO HD. Medido por fase (variante -Diag, run_fases.tcl):
+no HD a fase "dados" leva 8.233 jiffies contra 3.722 no RAM disk, e a
+descompactacao custa o mesmo nos dois. A diferenca esta na GRAVACAO do
+arquivo no HD. Os nomes longos e os diretorios somam so ~17 s. A causa
+exata da gravacao lenta ainda nao foi achada (proximo passo).
+
+Padroes MSX no lugar do CP/M (ajuste 13)
+ 13a tela pela BIOS (CHPUT via CALSLT); saida redirecionada por _WRITE no
+     handle 1; nenhum texto com '$', nem _STROUT/_CONOUT.
+ 13b linha de comando por _GENV "PARAMETERS" (sem passar para maiusculas).
+ 13c fim do programa por _TERM (62h) com codigo de erro (0 = ok, 1 = erro).
+ 13d espaco livre por _DSPACE (76h) do Nextor; _ALLOC so sem Nextor.
+ 13e unidade padrao por _PARSE (5Bh), nao _CURDRV.
+ 13f portas do VDP lidas da ROM (0006h/0007h) por RDSLT.
+ 13g teclado pela BIOS SNSMAT via CALSLT.
+ Ficam: 0005h (entrada do MSX-DOS, confirmado pelo usuario) e _SETDTA
+ (exigido pelo Nextor para _RDDRV/_WRDRV).
+
+Memoria
+ Regiao baixa (roda com a janela do DEFLATE) ate 4546h; regiao alta ate
+ C7DCh. O limite da alta passou de C000h para C800h depois de MEDIR a pilha:
+ o fundo ficou em CD05h no openMSX (pilha comeca em D806h) = ~2,8 KB; no
+ Expert 3 (topo D606h) o fundo fica em ~CB05h, ~800 bytes acima do fim do
+ programa. A tabela de pastas da execucao caiu de 32 para 16 entradas.
+
+Testado (openMSX, CIEL Expert-Turbo + Nextor 2, hd4gmsx.dsk em
+\SDCC\UNZIPLFN\R3Z*, e RAM disk H:)
+ - bateria completa (TELAS\): ajuda, /L, /T, extracao, de novo (SKIP), /O,
+   membros, /V, /Q, ESC, CTRL+STOP, modo 8.3, diretorio atual;
+ - conferido pelo PC (verificar2.py R3Z): 0 falhas, 0 clusters perdidos;
+ - amarelo certo com as portas do VDP lidas da ROM.
+
+NAO testado / pendente
+ - Expert 3 real.
+ - Gravacao no HD ainda lenta (12c).
+ - Saida redirecionada (> arquivo) com o _WRITE no handle 1: nao provocada.
+ - Programa chamado de fora do COMMAND2 (sem PARAMETERS): mostra a ajuda.
+ - Os itens ja listados na R02 (ajuste 05, SKIP no modo 8.3).
+
+Versao anterior: RELEASES\R03\_ANTES (= R02).

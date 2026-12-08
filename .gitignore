@@ -1,0 +1,27 @@
+# UNZIPLFN - o que NAO vai para o GitHub
+
+# arquivos ZIP de teste e de exemplo
+*.zip
+*.ZIP
+*.lzh
+*.LZH
+teste/
+
+# saida de build e diagnosticos (locais)
+build/
+build_diag/
+*.rel
+*.asm
+*.lst
+*.sym
+*.map
+*.ihx
+*.noi
+*.COM
+*.com
+
+# imagens de disco e configuracoes pessoais
+*.dsk
+*.DSK
+*.cfg
+*.CFG

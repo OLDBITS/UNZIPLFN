@@ -1,0 +1,24 @@
+UNZIPLFN R04 (versao 0.2, ajustes 14b, 15, 16 e 17) - 2026-12-04
+================================================================
+Arquivo: UNZIPLFN.COM, 51026 bytes. Anterior: RELEASES\R04\_ANTES (= R03).
+
+Mudancas
+ 14b  Nome longo em pasta cheia: cria UNZ$TMP.nnn ate o DOS aumentar o diretorio,
+      grava o LFN e apaga os temporarios (tambem no aborto).
+ 15   Destaque em VERDE claro (cor 3) no lugar do amarelo.
+ 16   /L sem moldura (colunas: nome, tamanho, compactado, metodo, data).
+ 17   Resumo sem molduras (texto simples).
+ Limite da regiao alta: C85Ah (era C800h). Pilha medida: folga ~690 bytes
+ no Expert 3 (fundo da pilha ~CB05h).
+
+Testado (openMSX, CIEL Expert-Turbo + Nextor, copia do disco)
+ - bateria completa (teste\run_r02.tcl, saida em teste\r04): ajuda, /L, /T,
+   extracao (1 BAD CRC esperado), de novo, /O, membros, /V, /Q, ESC, CTRL+STOP, RAM disk.
+ - 14b em imagem FAT16 de cluster de 512 bytes (teste\mkimg512.py): LFN correto
+   em pasta cheia; FAT1 = FAT2; 0 clusters perdidos.
+
+NAO testado / pendente
+ - Expert 3 real (cor verde e 14b).
+ - Aborto com temporario ainda criado (14b).
+ - Mockup com molduras e cor amarela (docs\mockup) ainda nao atualizado.
+ - Verificacao pelo PC (verificar2.py) nao adaptada para a imagem de teste.
